@@ -124,7 +124,7 @@ public class ApiDocument
         }
 
         lines.Insert(insertIndex, string.Empty);
-        lines.Insert(insertIndex, $"[!INCLUDE [version-support-differs]({includeDirectory}/version-support-differs.md)]");
+        lines.Insert(insertIndex, $"[!INCLUDE [version-support-differs]({relativeIncludeDirectoryPath}/version-support-differs.md)]");
         lines.Insert(insertIndex, string.Empty);
         lines.Insert(insertIndex, ":::zone-end");
         lines.Insert(insertIndex, GetIncludeLine(betaStatus, relativeIncludeDirectoryPath));

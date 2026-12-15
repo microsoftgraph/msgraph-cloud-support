@@ -86,6 +86,38 @@ public class ApiDocumentIncludeTests
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AddOrUpdatePivotedIncludeLine_UsesRelativeVersionSupportDiffersPath(bool useAbsoluteIncludeDirectory)
+    {
+        var tempPath = CopyToTemp();
+        var includeDirectory = Path.Combine(Path.GetDirectoryName(tempPath)!, "includes");
+        if (!useAbsoluteIncludeDirectory)
+        {
+            includeDirectory = Path.GetRelativePath(Environment.CurrentDirectory, includeDirectory);
+        }
+
+        try
+        {
+            var apiDocument = await ApiDocument.CreateFromMarkdownFile(tempPath);
+
+            await apiDocument.AddOrUpdatePivotedIncludeLine(
+                CloudSupportStatus.Global,
+                CloudSupportStatus.AllClouds,
+                includeDirectory);
+
+            var lines = await File.ReadAllLinesAsync(tempPath);
+            Assert.Equal(
+                "[!INCLUDE [version-support-differs](includes/version-support-differs.md)]",
+                Assert.Single(lines, line => line.Contains("[!INCLUDE [version-support-differs]")));
+        }
+        finally
+        {
+            File.Delete(tempPath);
+        }
+    }
+
     [Fact]
     public async Task AddOrUpdatePivotedIncludeLine_WritesZonePivotsAndBothIncludes()
     {
